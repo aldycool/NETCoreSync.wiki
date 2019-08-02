@@ -88,11 +88,11 @@ Must return `true` if this is a subclass on the server, and return `false` if th
 ***
 `long GetClientLastSync()`
 
-Must return a `long` value (that is stored somewhere in your client application) that indicates the last time this client have synced successfully. This value is set by the counterpart method, `SetClientLastSync`. The `long` value is obtained from `DateTime.Ticks` property. If the client have not sync at all, this should return `0`. This method is never called when subclassed on server, so you can safely call `throw new NotImplementedException()` in server.
+Must return a `long` value (that is stored somewhere in your client application) that indicates the last time this client have synced successfully. This value is set by the counterpart method, `SetClientLastSync`. The `long` value is obtained from `DateTime.Ticks` property. If the client have not sync at all, this should return `0`. This method is never called when subclassed on server, so you don't have to implement this method on server subclass.
 ***
 `void SetClientLastSync(long lastSync)`
 
-Must save the `lastSync` value in storage somewhere in your client application, and the return it during the counterpart method, `GetClientLastSync`. This method is never called when subclassed on server, so you can safely call `throw new NotImplementedException()` in server.
+Must save the `lastSync` value in storage somewhere in your client application, and the return it during the counterpart method, `GetClientLastSync`. This method is never called when subclassed on server, so you don't have to implement this method on server subclass.
 ***
 `IQueryable GetQueryable(Type classType, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
