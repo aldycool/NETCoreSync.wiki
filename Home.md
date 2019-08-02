@@ -60,6 +60,7 @@ These samples are demonstrating the proper use of this library. Both server and 
 ***
 ## Dive Into the Details
 Still interested? :)
+
 For **GlobalTimeStamp** approach:
 * [How It Works](https://github.com/aldycool/NETCoreSync/wiki/How-It-Works-(GlobalTimeStamp))
 * [Implementation Instruction](https://github.com/aldycool/NETCoreSync/wiki/Implementation-Instruction-(GlobalTimeStamp))
