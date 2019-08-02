@@ -51,15 +51,28 @@ Here they come...
 Since there are two kinds of synchronization approach, there's also two samples, one for the **GlobalTimeStamp**, and the other one for the **DatabaseTimeStamp**.
 ### [**GlobalTimeStamp Sample**](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp)
 * There's the [Server](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/WebSample) which is created using ASP .NET Core 2.0, and also the client sample created using Xamarin Forms in three projects: [Core](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample), [Android](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample.Android), and [iOS](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample.iOS).
-* The server side is using Entity Framework Core + SQLite. The client side also uses Entity Framework Core + SQLite.
+* The server side is using Entity Framework Core + [SQLite](https://www.sqlite.org). The client side also uses Entity Framework Core + [SQLite](https://www.sqlite.org).
 ### [**DatabaseTimeStamp Sample**](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp)
 * There's the [Server](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/WebSample) which is created using ASP .NET Core 2.0, and also the client sample created using Xamarin Forms in three projects: [Core](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample), [Android](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample.Android), and [iOS](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample.iOS).
-* The server side is using Entity Framework Core + PostgreSQL. The client side is using Realm.
+* The server side is using Entity Framework Core + [PostgreSQL](https://www.postgresql.org). The client side is using [Realm](https://realm.io).
 
-These samples are demonstrating the proper use of this library. Both server and client have the necessary tables to be synchronized with each other, and both also have proper CRUD functions for testing inserts, updates, and deletes, and then synchronize them to see the results. The SQLite database in **GlobalTimeStamp** was chosen on both components to allow quick test of these samples while keeping the dependency to minimum. While the PostgreSQL and Realm in **DatabaseTimeStamp** shows an advance usage of the library where it involves the usage of database transactions, and very close to a real-world situation. To run the sample, set your Visual Studio startup projects to start the Web project and Mobile project (either Android or iOS) simultaneously.
+These samples are demonstrating the proper use of this library. Both server and client have the necessary tables to be synchronized with each other, and both also have proper CRUD functions for testing inserts, updates, and deletes, and then synchronize them to see the results. The [SQLite](https://www.sqlite.org) database in **GlobalTimeStamp** was chosen on both components to allow quick test of these samples while keeping the dependency to minimum. While the [PostgreSQL](https://www.postgresql.org) and [Realm](https://realm.io) in **DatabaseTimeStamp** shows an advance usage of the library where it involves the usage of database transactions, and very close to a real-world situation. To run the sample, set your Visual Studio startup projects to start the Web project and Mobile project (either Android or iOS) simultaneously.
+***
+## Dive into the Details
+Still interested? :)
+For **GlobalTimeStamp** approach:
+* [How It Works](https://github.com/aldycool/NETCoreSync/wiki/How-It-Works-(GlobalTimeStamp))
+* [Implementation Instruction](https://github.com/aldycool/NETCoreSync/wiki/Implementation-Instruction-(GlobalTimeStamp))
+
+For **DatabaseTimeStamp** approach:
+* [How It Works](https://github.com/aldycool/NETCoreSync/wiki/How-It-Works-(DatabaseTimeStamp))
+* [Implementation Instruction](https://github.com/aldycool/NETCoreSync/wiki/Implementation-Instruction-(DatabaseTimeStamp))
+***
+## Final Words
+This synchronization library is admittedly still far from being an ideal solution for perfect synchronization mechanism, considering data synchronization is VERY HARD and can have different implementations for different solutions. But still this may work if the required conditions and are met and the limitations are still accepted.
 
 
-  
+Please contact me if you have comments or suggestions. Thanks.
 
 
 
