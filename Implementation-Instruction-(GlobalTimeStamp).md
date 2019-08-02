@@ -118,15 +118,15 @@ The following lists the **virtual** methods that may or may not be implemented o
 ***
 `object StartTransaction(Type classType, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
-Any changes that NETCoreSync will made can be started with a database transaction. This method should be omitted if database transaction is not required. This method should return a transaction object, which will be different for each database implementation. For example, for SQL Server, this can be an `SqlTransaction` object which can be committed or rollbacked later. Or for Realm, this can be a `Transaction` object of Realm. For Realm, transactions should always be used when modifying data, so this is useful for such situations. The returned object will be passed as a parameter called `transaction` with data type `object` in all methods. The rest of the parameters will be explained in the following documentation.
+Any changes that NETCoreSync will make can be started with a database transaction. This method should be omitted if database transaction is not required. This method should return a transaction object, which will be different for each database implementation. For example, for SQL Server, this can be an `SqlTransaction` object which can be committed or rollbacked later. Or for Realm, this can be a `Transaction` object of Realm. For Realm, transactions should always be used when modifying data, so this is useful for such situations. The returned object will be passed as a parameter called `transaction` with data type `object` in all methods. The rest of the parameters will be explained in the following documentation.
 ***
 `void CommitTransaction(Type classType, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
-The `transaction` parameter should be committed here (depends on your database implementation). The rest of the parameters will be explained in the following documentation.
+The `transaction` parameter should be committed here (how to commit it depends on your database implementation). The rest of the parameters will be explained in the following documentation.
 ***
 `void RollbackTransaction(Type classType, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
-The `transaction` parameter should be rollbacked here (depends on your database implementation). The rest of the parameters will be explained in the following documentation.
+The `transaction` parameter should be rollbacked here (how to rollback it depends on your database implementation). The rest of the parameters will be explained in the following documentation.
 ***
 `void EndTransaction(Type classType, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
@@ -179,8 +179,23 @@ public ICommand SaveCommand => new Command(async () =>
         }
         await databaseContext.SaveChangesAsync();   
     }
-
     await navigation.PopAsync();
 });
 ```
-Please notice that the `HookPreInsertOrUpdateGlobalTimeStamp` is called right before saving into the database. The same approach should also be used for `HookPreDeleteGlobalTimeStamp` (called right before delete) before persisting the changes into the database.
+This is taken from the mobile sample during delete operation:
+```
+public ICommand DeleteCommand => new Command(async () =>
+{
+    using (var databaseContext = databaseService.GetDatabaseContext())
+    {
+        CustomSyncEngine customSyncEngine = new CustomSyncEngine(databaseService, syncConfiguration);
+        customSyncEngine.HookPreDeleteGlobalTimeStamp(Data);
+
+        databaseContext.Update(Data);
+        //databaseContext.Remove(Data); //We're not actually deleting the data because we use SOFT DELETE approach
+        await databaseContext.SaveChangesAsync();
+    }
+    await navigation.PopAsync();
+});
+```
+Please notice that the `HookPreInsertOrUpdateGlobalTimeStamp` is called right before saving into the database, also the `HookPreDeleteGlobalTimeStamp` is called right before _deleting_ the data. These methods are mandatory to be called right before persisting the changes into the database.
