@@ -1,7 +1,10 @@
 # NETCoreSync
 ***
 ## What is it?
-It's a database-agnostic synchronization framework based on .NET Standard 2.0 to synchronize data between multiple clients and a single server, where both platforms are using technologies that compatible with .NET Standard 2.0, such as Xamarin Forms for the mobile clients and ASP .NET Core for the backend server.
+It's a database-agnostic synchronization framework based on .NET Standard 2.0 to synchronize data between multiple clients and a single server, where both platforms are using technologies that compatible with .NET Standard 2.0, such as Xamarin Forms for the mobile clients and ASP .NET Core for the backend server. The main purpose of this framework is to enable multiple clients (where each client may have one or more devices) to synchronize data among their own devices against a single server that act as a repository for all of the clients data. Data which are stored locally within each device of a single client can all be synchronized after each device have successfully performed the synchronization operation.
+***
+## NuGet
+Add the [NETCoreSync NuGet Package](https://www.nuget.org/packages/NETCoreSync) into your ASP .NET Core project (for the backend server), and also add the package into your client project (if you are using Xamarin Forms, add the package into the core project). NETCoreSync is designed with the most minimum dependency to avoid conflicts with existing packages.
 ***
 ## Why (yet) another Synchronization Framework?
 Why oh why...
@@ -43,6 +46,20 @@ Here they come...
 * **Data Representation as Objects**
 
    Your server and client database tables must be represented as objects in the server and client applications, known as POCO (Plain Old CLR Objects), because NETCoreSync needs to mark the object properties with some special attributes to indicate which field is the Primary Key, etc.
+***
+## Working Examples
+Since there are two kinds of synchronization approach, there's also two samples, one for the **GlobalTimeStamp**, and the other one for the **DatabaseTimeStamp**.
+### [**GlobalTimeStamp Sample**](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp)
+* There's the [Server](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/WebSample) which is created using ASP .NET Core 2.0, and also the client sample created using Xamarin Forms in three projects: [Core](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample), [Android](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample.Android), and [iOS](https://github.com/aldycool/NETCoreSync/tree/master/Samples/GlobalTimeStamp/MobileSample.iOS).
+* The server side is using Entity Framework Core + SQLite. The client side also uses Entity Framework Core + SQLite.
+### [**DatabaseTimeStamp Sample**](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp)
+* There's the [Server](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/WebSample) which is created using ASP .NET Core 2.0, and also the client sample created using Xamarin Forms in three projects: [Core](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample), [Android](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample.Android), and [iOS](https://github.com/aldycool/NETCoreSync/tree/master/Samples/DatabaseTimeStamp/MobileSample.iOS).
+* The server side is using Entity Framework Core + PostgreSQL. The client side is using Realm.
+
+These samples are demonstrating the proper use of this library. Both server and client have the necessary tables to be synchronized with each other, and both also have proper CRUD functions for testing inserts, updates, and deletes, and then synchronize them to see the results. The SQLite database in **GlobalTimeStamp** was chosen on both components to allow quick test of these samples while keeping the dependency to minimum. While the PostgreSQL and Realm in **DatabaseTimeStamp** shows an advance usage of the library where it involves the usage of database transactions, and very close to a real-world situation. To run the sample, set your Visual Studio startup projects to start the Web project and Mobile project (either Android or iOS) simultaneously.
+
+
+  
 
 
 
