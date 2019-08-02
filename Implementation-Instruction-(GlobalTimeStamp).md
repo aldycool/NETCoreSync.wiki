@@ -62,7 +62,7 @@ And this is the `Department` data class on server:
 The data classes that have been marked with the attributes needs to be registered during the startup process of application. On client using Xamarin Forms, this can be done in the `App.xml.cs` in the App Constructor after `InitializeComponent()`, like this:
 ```
     List<Type> syncTypes = new List<Type>() { typeof(Department), typeof(Employee) };
-    SyncConfiguration syncConfiguration = new SyncConfiguration(syncTypes.ToArray());
+    SyncConfiguration syncConfiguration = new SyncConfiguration(syncTypes.ToArray(), SyncConfiguration.TimeStampStrategyEnum.GlobalTimeStamp);
     builder.RegisterInstance(syncConfiguration);
 ```
 The `syncConfiguration` instance is registered using IoC, and then this instance can be retrieved as needed in the view models.
@@ -70,7 +70,7 @@ The `syncConfiguration` instance is registered using IoC, and then this instance
 On server, this can be done in the `Startup.cs` during the `ConfigureServices()` like this:
 ```
     List<Type> syncTypes = new List<Type>() { typeof(SyncDepartment), typeof(SyncEmployee) };
-    SyncConfiguration syncConfiguration = new SyncConfiguration(syncTypes.ToArray());
+    SyncConfiguration syncConfiguration = new SyncConfiguration(syncTypes.ToArray(), SyncConfiguration.TimeStampStrategyEnum.GlobalTimeStamp);
     services.AddSingleton(syncConfiguration);
 ```
 The server also register the `syncConfiguration` in IoC, and will retrieve the instance in its controllers later.
@@ -148,6 +148,8 @@ Please see the client sample, [ViewModels/SyncViewModel.cs](https://github.com/a
 When creating the `SyncClient` instance, the **synchonizationId** parameter is required. The Synchronization ID is a unique id with `string` data type that uniquely separates each clients, which can be taken from user account (or email address), etc. This Synchronization ID will act as an indicator to separate / partition data among clients. The Synchronization ID will be passed as a parameter called `synchronizationId` on the `SyncEngine` subclassed methods, so the server (or client) can act accordingly when receiving this information (such as querying by different account on server). Therefore, a single client should use the same Synchronization ID within its devices to ensure the same set of data will be distributed among the client devices.
 
 When calling the `SynchronizeAsync` method, a custom information with type `Dictionary<string, object>` can also be passed as a parameter, which in turns will be passed into a parameter called `customInfo` on the `SyncEngine` subclassed methods. This can be useful if you need to pass custom information to be processed in the `SyncEngine`.
+
+The `SynchronizeAsync` method will return a `SyncResult` instance that can indicate whether the synchronization process is successful or not, which also carries error message (if failed) and lots of other information that maybe useful, such as what records that that client have sent to the server, which of those records that have been successfully applied (inserted/updated/deleted), conflicted records, and so on. Please see the `SyncResult` usage in the example for more detailed information.
 
 ### Prepare Synchronization Controller on Server ###
 Before executing the `SynchronizeAsync` on client, the server needs to be prepared first to receive and process the payload. Please see the [Controllers/SyncController.cs](https://github.com/aldycool/NETCoreSync/blob/master/Samples/GlobalTimeStamp/WebSample/Controllers/SyncController.cs) on how to do this correctly. The `Index` method will receive HTTP POST data from client, and process it by calling the `Process` method of a `SyncServer` instance. The result will be sent as an HTTP response back to the client.
