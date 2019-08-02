@@ -58,7 +58,7 @@ Since there are two kinds of synchronization approach, there's also two samples,
 
 These samples are demonstrating the proper use of this library. Both server and client have the necessary tables to be synchronized with each other, and both also have proper CRUD functions for testing inserts, updates, and deletes, and then synchronize them to see the results. The [SQLite](https://www.sqlite.org) database in **GlobalTimeStamp** was chosen on both components to allow quick test of these samples while keeping the dependency to minimum. While the [PostgreSQL](https://www.postgresql.org) and [Realm](https://realm.io) in **DatabaseTimeStamp** shows an advance usage of the library where it involves the usage of database transactions, and very close to a real-world situation. To run the sample, set your Visual Studio startup projects to start the Web project and Mobile project (either Android or iOS) simultaneously.
 ***
-## Dive into the Details
+## Dive Into the Details
 Still interested? :)
 For **GlobalTimeStamp** approach:
 * [How It Works](https://github.com/aldycool/NETCoreSync/wiki/How-It-Works-(GlobalTimeStamp))
