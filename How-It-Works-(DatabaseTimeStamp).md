@@ -47,3 +47,5 @@ After acquiring the _Remote Knowledge_, now _local_ basically knows what the _re
 The sent changes by the _local_ is applied in the _remote_ database. While doing so, _remote_ will inspect every applied records, and update its _Knowledge_ records as necessary (update its `MaxTimeStamp` for each `DatabaseInstanceId`, OR, creating new record of _Knowledge_ for unknown `DatabaseInstanceId`).
 ***
 So, these four phases, for any mechanism (_PushThenPull_ or _PullThenPush_) will be executed twice, the first (phase 1, 2, 3 and 4) is for the _Push_ in _PushThenPull_ (or the _Pull_ in _PullThenPush_), and the second (phase 1, 2, 3 and 4 again) is for the _Pull_ in _PushThenPull_ (or the _Push_ in _PullThenPush_), which brings us to the total of 8 phases executed sequentially.
+## Things to Note
+* By using this kind of mechanism (_Knowledge_), it opens up a possibility to do a _peer-to-peer_ synchronization, where the _Knowledge_ itself is already sufficient to hold information from any other databases. But this is not implemented yet (as of now), maybe later when it is required to do so.
