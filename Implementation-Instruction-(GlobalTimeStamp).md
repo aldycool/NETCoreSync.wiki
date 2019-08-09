@@ -106,9 +106,9 @@ Must return a JSON string of the `data` parameter. The `classType` parameter wil
 
 Must return a new `object` with the data type `classType`, and the returned `object` properties must be populated with information obtained fom the `jObject` parameter. The rest of the parameters will be explained in the following documentation.
 ***
-`object DeserializeJsonToExistingData(Type classType, JObject jObject, object data, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
+`object DeserializeJsonToExistingData(Type classType, JObject jObject, object data, object transaction, OperationType operationType, ConflictType conflictType, string synchronizationId, Dictionary<string, object> customInfo)`
 
-The `data` parameter is an existing data with the type `classType`, and this `data` properties must be populated with information obtained from the `jObject` parameter. When finished, the `data` must be returned at the end of this method. The rest of the parameters will be explained in the following documentation.
+The `data` parameter is an existing data with the type `classType`, and this `data` properties must be populated with information obtained from the `jObject` parameter. When finished, the `data` must be returned at the end of this method. As for the `conflictType` parameter, this will carry conflict information during updates and deletes. For GlobalTimeStamp updates, the `conflictType` can be either: `NoConflict`, means that there are no conflict happened, or, `ExistingDataIsNewerThanIncomingData`, means that the ExistingData (`data` parameter) timestamp is newer than the IncomingData (`jObject` parameter). If conflict happens, you can either return `null` to cancel the update and the conflict will be registered in the `SyncResult`'s Conflict Log, or, you can still return the `data` (which the conflict have been handled manually as reflected in the returned `data`) and the update will continue normally. If you return `null` but the `conflictType` is `NoConflict`, then this will raise an exception. For GlobalTimeStamp deletes, the `conflictType` value will always be `NoConflict` and `data` should always be returned (cannot return `null`). The rest of the parameters will be explained in the following documentation.
 ***
 `void PersistData(Type classType, object data, bool isNew, object transaction, OperationType operationType, string synchronizationId, Dictionary<string, object> customInfo)`
 
@@ -198,4 +198,14 @@ public ICommand DeleteCommand => new Command(async () =>
     await navigation.PopAsync();
 });
 ```
-Please notice that the `HookPreInsertOrUpdateGlobalTimeStamp` is called right before saving into the database, also the `HookPreDeleteGlobalTimeStamp` is called right before _deleting_ the data. These methods are mandatory to be called right before persisting the changes into the database.
+Please notice that the `HookPreInsertOrUpdateGlobalTimeStamp` is called right before saving into the database, also the `HookPreDeleteGlobalTimeStamp` is called right before _deleting_ the data. These methods are mandatory to be called right before persisting the changes into the database. For GlobalTimeStamp, by default, it will always perform _time stamp validity_ first by comparing the system's current Date and Time against the `lastSync` value obtained from the `GetClientLastSync` implementation during these hooks calls. If the system's current Date Time is older than the `lastSync` value, then it will raise an `Exception`. This scenario could happened if the mobile users are deliberately changing its system's Date Time settings to an older Date Time. To allow this behavior (do not raise an `Exception` if this happens), set the `GlobalTimeStampAllowHooksToUpdateWithOlderSystemDateTime` of the `SyncConfiguration` to `true` during the `SyncConfiguration` creation in startup. For example:
+```
+    List<Type> syncTypes = new List<Type>() { typeof(Department), typeof(Employee) };
+    SyncConfiguration syncConfiguration = new SyncConfiguration(syncTypes.ToArray(), SyncConfiguration.TimeStampStrategyEnum.GlobalTimeStamp);
+    syncConfiguration.SetOptions(options => 
+    {
+        options.GlobalTimeStampAllowHooksToUpdateWithOlderSystemDateTime = true;
+    });
+    builder.RegisterInstance(syncConfiguration);
+```
+But, by allowing this behavior, conflicts can happen during synchronization. Therefore, the conflicts should be handled accordingly in the `DeserializeJsonToExistingData` method in the server's `SyncEngine` subclass.
